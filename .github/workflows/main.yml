@@ -1,0 +1,70 @@
+name: Build Flet Mobile App
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout source code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      # Install Flet and dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flet buildozer
+
+      # Build Android APK
+      - name: Build Android APK
+        run: |
+          flet build android --release
+
+      # Upload APK artifact
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: android-apk
+          path: build/android/*.apk
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      # Checkout source code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      # Install Flet and dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flet
+
+      # Build iOS app
+      - name: Build iOS App
+        run: |
+          flet build ios --release
+
+      # Upload iOS artifact
+      - name: Upload iOS build
+        uses: actions/upload-artifact@v3
+        with:
+          name: ios-app
+          path: build/ios/*.ipa
